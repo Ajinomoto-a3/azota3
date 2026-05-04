@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AZOTA · Ôn tập</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: radial-gradient(circle at 10% 30%, #0a0f1e, #03050b);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .glow-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 20%, rgba(0, 180, 255, 0.15), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .effect-zone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+        /* Chỉ giữ bong bóng và cỏ may mắn */
+        .bubble, .lucky {
+            position: absolute;
+            top: -20px;
+            pointer-events: none;
+            will-change: transform;
+            opacity: 0.7;
+        }
+        .bubble {
+            background: rgba(173, 216, 230, 0.5);
+            box-shadow: 0 0 6px #aaf0ff;
+            border-radius: 50%;
+            border: 0.5px solid rgba(255,255,240,0.5);
+            animation: fall linear forwards;
+        }
+        .lucky {
+            background: none;
+            font-size: 18px;
+            text-align: center;
+            line-height: 1;
+            animation: fallLucky linear forwards, glow 0.6s infinite alternate;
+            text-shadow: 0 0 3px #00ff00;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes fallLucky {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 2px #00ff00; }
+            to { text-shadow: 0 0 8px #00ff00, 0 0 3px white; }
+        }
+        .card {
+            background: rgba(20, 30, 45, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 560px;
+            padding: 28px 20px 36px;
+            position: relative;
+            z-index: 10;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 32px;
+            letter-spacing: 2px;
+            animation: rainbow 1.5s infinite linear;
+        }
+        @keyframes rainbow {
+            0% { color: red; text-shadow: 0 0 1px red; }
+            14% { color: orange; text-shadow: 0 0 1px orange; }
+            28% { color: yellow; text-shadow: 0 0 1px yellow; }
+            42% { color: green; text-shadow: 0 0 1px green; }
+            57% { color: cyan; text-shadow: 0 0 1px cyan; }
+            71% { color: blue; text-shadow: 0 0 1px blue; }
+            85% { color: violet; text-shadow: 0 0 1px violet; }
+            100% { color: red; text-shadow: 0 0 1px red; }
+        }
+        .subject-card {
+            background: #1e293b;
+            border-radius: 28px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            border: 1px solid #38bdf8;
+        }
+        .subject-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px;
+            background: #0f172a;
+            cursor: pointer;
+            font-size: 1.4rem;
+            font-weight: bold;
+            transition: background 0.1s;
+            color: white;
+        }
+        .subject-header:active { background: #1e2a3e; }
+        .subject-header.rainbow span {
+            animation: rainbow 0.8s infinite linear;
+        }
+        .subject-content {
+            padding: 0 16px;
+            max-height: 0;
+            overflow: hidden;
+            background: #0a0f1c;
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .subject-content.show {
+            max-height: 200px;
+            padding: 16px;
+        }
+        .link-btn {
+            display: block;
+            background: linear-gradient(95deg, #1e6bdf, #0f3f8a);
+            text-align: center;
+            padding: 12px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: transform 0.05s;
+        }
+        .link-btn:active { transform: scale(0.97); }
+        .footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 32px;
+            cursor: pointer;
+            animation: rainbow 1.5s infinite linear;
+            font-weight: bold;
+            padding: 8px;
+            display: inline-block;
+            width: auto;
+            background: rgba(0,0,0,0.3);
+            border-radius: 60px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (max-width: 520px) {
+            .card { padding: 24px 16px 32px; }
+            h1 { font-size: 1.8rem; margin-bottom: 24px; }
+            .subject-header { padding: 14px; font-size: 1.2rem; }
+            .subject-content.show { max-height: 180px; }
+            .link-btn { padding: 10px; font-size: 0.9rem; }
+            .lucky { font-size: 14px; }
+            .bubble { width: 6px; height: 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="glow-bg"></div>
+<div class="effect-zone" id="effectZone"></div>
+
+<div class="card">
+    <h1>AZOTA</h1>
+
+    <div id="anhCard" class="subject-card">
+        <div class="subject-header" data-subject="anh">
+            <span>📖 ANH</span>
+        </div>
+        <div class="subject-content" id="anhContent">
+            <a href="#" id="anhLink" class="link-btn" target="_blank">🔗 Mở bài thi</a>
+        </div>
+    </div>
+    <div id="suCard" class="subject-card">
+        <div class="subject-header" data-subject="su">
+            <span>📜 SỬ</span>
+        </div>
+        <div class="subject-content" id="suContent">
+            <a href="#" id="suLink" class="link-btn" target="_blank">🔗 Mở bài thi</a>
+        </div>
+    </div>
+    <div id="sinhCard" class="subject-card">
+        <div class="subject-header" data-subject="sinh">
+            <span>🧬 SINH</span>
+        </div>
+        <div class="subject-content" id="sinhContent">
+            <a href="#" id="sinhLink" class="link-btn" target="_blank">🔗 Mở bài thi</a>
+        </div>
+    </div>
+
+    <div class="footer" id="contactFooter">📱 Có sai sót? Nhắn tin cho tôi</div>
+</div>
+
+<script>
+    const LINKS = {
+        anh: "https://azota.vn/de-thi/1wxuip",
+        su: "https://azota.vn/de-thi/hvgeja",
+        sinh: "https://azota.vn/de-thi/vrjt8r"
+    };
+
+    function setupSubject(subjectId, contentId, linkId) {
+        const header = document.querySelector(`[data-subject="${subjectId}"]`);
+        const content = document.getElementById(contentId);
+        const link = document.getElementById(linkId);
+        link.href = LINKS[subjectId];
+
+        header.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = content.classList.contains('show');
+            requestAnimationFrame(() => {
+                document.querySelectorAll('.subject-header').forEach(h => h.classList.remove('rainbow'));
+                document.querySelectorAll('.subject-content').forEach(c => {
+                    if (c !== content) c.classList.remove('show');
+                });
+                if (!isOpen) {
+                    content.classList.add('show');
+                    header.classList.add('rainbow');
+                } else {
+                    content.classList.remove('show');
+                }
+            });
+        });
+    }
+
+    setupSubject('anh', 'anhContent', 'anhLink');
+    setupSubject('su', 'suContent', 'suLink');
+    setupSubject('sinh', 'sinhContent', 'sinhLink');
+
+    // Footer dẫn đến Facebook
+    const footer = document.getElementById('contactFooter');
+    footer.addEventListener('click', () => {
+        window.open('https://www.facebook.com/lebanhdz/', '_blank');
+    });
+
+    // Chỉ giữ bong bóng + cỏ may mắn, giảm tải, mượt
+    let fallingInterval;
+    function startFalling() {
+        if (fallingInterval) clearInterval(fallingInterval);
+        fallingInterval = setInterval(() => {
+            let z = document.getElementById('effectZone');
+            if (!z) return;
+            let r = Math.random();
+            let d;
+            if (r < 0.55) {
+                d = document.createElement('div');
+                d.className = 'bubble';
+                let sz = Math.random() * 10 + 6;
+                d.style.width = sz + 'px';
+                d.style.height = sz + 'px';
+                d.style.background = `rgba(173, 216, 230, ${Math.random() * 0.4 + 0.2})`;
+                d.style.borderRadius = '50%';
+            } else {
+                d = document.createElement('div');
+                d.className = 'lucky';
+                const icons = ['🍀', '🌟', '💚', '🍃', '✨', '⭐', '💫', '🍂'];
+                d.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+                d.style.fontSize = Math.random() * 12 + 12 + 'px';
+                d.style.animation = 'fallLucky linear forwards, glow 0.6s infinite alternate';
+            }
+            d.style.left = Math.random() * 100 + '%';
+            d.style.animationDuration = Math.random() * 4 + 2.5 + 's';
+            d.style.animationDelay = Math.random() * 1 + 's';
+            z.appendChild(d);
+            setTimeout(() => d.remove(), 5000);
+        }, 120);
+    }
+    startFalling();
+</script>
+</body>
+</html>
